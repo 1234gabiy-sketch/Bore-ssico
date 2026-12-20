@@ -64,7 +64,7 @@ function startGame(isSolo=false){
  $("roleLabel").textContent=isSolo?"SOBREVIVENTE":(currentRoom?.players?.find(p=>p.id===myId)?.role==="dinosaur"?"DINOSSAURO":"SOBREVIVENTE");
  $("toast").textContent=isSolo?"Sobrevive. O ecossistema não está à tua espera.":"Expedição iniciada.";
  $("weather").textContent="ESTAÇÃO SECA • INCÊNDIOS POSSÍVEIS";
- if(!isSolo){for(const p of currentRoom.players)if(p.id!==myId)addRemote(p.id,p.role);}
+ if(!isSolo){for(const p of currentRoom.players)if(p.id!==myId)addRemote(p.id,p.role,p);}
  requestLandscape();
 }
 function requestLandscape(){
@@ -81,14 +81,14 @@ function updateRoom(room){
  $("lobbyStatus").textContent=room.players.length+" / "+room.maxPlayers+" jogadores • "+(room.started?"A PARTIDA COMEÇOU":"À espera de exploradores...");
  $("players").innerHTML=room.players.map(p=>'<div class="player">'+escapeHtml(p.name)+(p.id===room.hostId?' ★':'')+'<em>'+(p.ready?'✓ PRONTO':'A PREPARAR')+(p.role==="dinosaur"?' • DINOSSAURO':'')+'</em></div>').join("");
  $("startBtn").classList.toggle("hidden",!isHost);
- $("readyBtn").classList.toggle("hidden",isHost);
+ $("readyBtn").classList.remove("hidden");
  $("startBtn").disabled=room.players.length<2||room.players.some(p=>!p.ready);
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 socket.on("connected",d=>myId=d.id);
 socket.on("roomUpdate",updateRoom);
 socket.on("gameStarted",({room})=>{currentRoom=room;startGame(false);});
-socket.on("playerMoved",p=>{if(!remoteMeshes.has(p.id))addRemote(p.id);const m=remoteMeshes.get(p.id);m.position.set(p.x,0,p.z);m.rotation.y=p.yaw;});
+socket.on("playerMoved",p=>{if(!remoteMeshes.has(p.id))addRemote(p.id,"human",p);const m=remoteMeshes.get(p.id);m.position.set(p.x,0,p.z);m.rotation.y=p.yaw;});
 socket.on("disconnect",()=>{if(currentRoom&&!solo)toast("Ligação ao servidor perdida.");});
 function toast(t){$("toast").textContent=t;setTimeout(()=>{$("toast").textContent="";},2800);}
 function createRoom(){
