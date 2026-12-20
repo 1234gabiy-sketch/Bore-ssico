@@ -36,6 +36,7 @@ function leave(socket) {
   r.players.delete(socket.id);
   if (!r.players.size) rooms.delete(code);
   else {
+    io.to(r.code).emit("playerLeft", socket.id);
     if (r.hostId === socket.id) {
       const next = r.players.values().next().value;
       r.hostId = next.id; r.hostName = next.name;
