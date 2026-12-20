@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101812"><title>BOREÁSSICO — THE LAST ECOSYSTEM</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen">
+    <div class="brand"><div class="eyebrow">PORTUGAL • 150 MILHÕES DE ANOS ATRÁS</div><h1>BOREÁSSICO</h1><p>THE LAST ECOSYSTEM</p><div class="rule"></div><small>UM MUNDO VIVO. NOVE SOBREVIVENTES. ZERO GARANTIAS.</small></div>
+    <div class="menuButtons"><button id="playBtn" class="primary">JOGAR</button><button id="settingsBtn">CONFIGURAÇÕES</button></div>
+    <div class="version">BUILD 0.1.0 • ECOSSISTEMA INSTÁVEL</div>
+  </section>
+  <section id="playMenu" class="screen hidden">
+    <div class="panel"><button class="back" data-back="menu">← VOLTAR</button><h2>ESCOLHE A TUA EXPEDIÇÃO</h2>
+      <button id="soloBtn" class="primary">JOGAR SOLO <small>Explora sem outros jogadores</small></button>
+      <button id="multiBtn">JOGAR MULTIPLAYER <small>Entra num servidor com pessoas reais</small></button>
+    </div>
+  </section>
+  <section id="multiMenu" class="screen hidden">
+    <div class="panel"><button class="back" data-back="playMenu">← VOLTAR</button><h2>MULTIPLAYER</h2>
+      <label>O TEU NOME<input id="playerName" maxlength="18" value="Explorador"></label>
+      <button id="createBtn" class="primary">CRIAR SALA</button>
+      <button id="browseBtn">PROCURAR SALAS</button>
+      <div class="joinline"><input id="roomCode" maxlength="6" placeholder="CÓDIGO DA SALA"><button id="joinCodeBtn">ENTRAR</button></div>
+      <div id="roomList" class="roomList"></div>
+    </div>
+  </section>
+  <section id="createMenu" class="screen hidden">
+    <div class="panel"><button class="back" data-back="multiMenu">← VOLTAR</button><h2>CONFIGURAR SALA</h2>
+      <label>JOGADORES MÁXIMO <select id="maxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select></label>
+      <label>DIFICULDADE <select id="difficulty"><option value="easy">Tranquilo (para dinossauros)</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option><option value="extreme">Extinção iminente</option></select></label>
+      <label>PVP <select id="pvp"><option value="false">Desativado</option><option value="true">Ativado</option></select></label>
+      <label>MODO DE JOGO <select id="mode"><option value="humans">Todos humanos</option><option value="oneDino">1 dinossauro vs humanos</option></select></label>
+      <button id="confirmCreate" class="primary">CRIAR E ESPERAR</button>
+    </div>
+  </section>
+  <section id="settingsMenu" class="screen hidden"><div class="panel"><button class="back" data-back="menu">← VOLTAR</button><h2>CONFIGURAÇÕES</h2>
+    <label>QUALIDADE <select id="quality"><option value="1">Alta</option><option value="0.75" selected>Média</option><option value="0.5">Baixa (telemóveis)</option></select></label>
+    <label>SENSIBILIDADE <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="1"></label>
+    <p class="hint">O jogo usa orientação horizontal no telemóvel. Roda o dispositivo para jogar.</p>
+  </div></section>
+  <section id="lobby" class="screen hidden"><div class="panel lobbyPanel"><div class="lobbyTop"><span class="eyebrow">SALA DE EXPEDIÇÃO</span><button id="leaveLobby">SAIR</button></div>
+    <div class="roomCodeDisplay">CÓDIGO <strong id="lobbyCode">------</strong><button id="copyCode">COPIAR</button></div>
+    <p id="lobbyStatus">À espera de outros exploradores...</p><div id="players" class="players"></div>
+    <div class="lobbyActions"><button id="readyBtn" class="primary">PRONTO</button><button id="startBtn" class="hidden">INICIAR PARTIDA</button></div>
+    <p class="hint">A partida só começa quando todos os jogadores reais estiverem prontos. Não existem bots.</p>
+  </div></section>
+  <section id="game" class="hidden">
+    <canvas id="world"></canvas><div class="vignette"></div>
+    <div class="hud"><div><b id="biome">PLANÍCIES IBÉRICAS</b><span id="weather">MONÇÃO A APROXIMAR</span></div><div class="stats"><span>♥ <b id="health">100</b></span><span>◈ <b id="stamina">100</b></span><span>☀ <b id="temp">21°C</b></span></div></div>
+    <div id="crosshair">+</div><div id="toast"></div>
+    <div class="gameBottom"><span id="roleLabel">SOBREVIVENTE</span><button id="modsBtn">MODS</button><button id="exitGame">SAIR</button></div>
+    <div id="mobileControls" class="mobileControls"><div id="stick" class="stick"><div id="stickKnob"></div></div><div class="touchActions"><button id="lookHint">ARRASTA PARA OLHAR</button><button id="jumpBtn">SALTO</button><button id="sprintBtn">CORRER</button></div></div>
+  </section>
+  <section id="modsModal" class="modal hidden"><div class="panel"><button id="closeMods" class="back">← FECHAR</button><h2>MODS DA COMUNIDADE</h2><p>Carrega mods JavaScript (.js). Só instala código de criadores em quem confias.</p><input id="modFiles" type="file" accept=".js,text/javascript" multiple><div id="modStatus" class="hint">Os mods são locais nesta versão inicial.</div></div></section>
+</div>
+<script src="/socket.io/socket.io.js"></script><script type="module" src="/client.js"></script>
+</body></html>
