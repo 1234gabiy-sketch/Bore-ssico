@@ -9,8 +9,22 @@
 <div id="app">
   <section id="menu" class="screen">
     <div class="brand"><div class="eyebrow">PORTUGAL • 150 MILHÕES DE ANOS ATRÁS</div><h1>BOREÁSSICO</h1><p>THE LAST ECOSYSTEM</p><div class="rule"></div><small>UM MUNDO VIVO. NOVE SOBREVIVENTES. ZERO GARANTIAS.</small></div>
-    <div class="menuButtons"><button id="playBtn" class="primary">JOGAR</button><button id="settingsBtn">CONFIGURAÇÕES</button></div>
+    <div class="menuButtons"><button id="playBtn" class="primary">JOGAR</button><button id="customizeBtn">PERSONALIZAR PERSONAGENS</button><button id="settingsBtn">CONFIGURAÇÕES</button></div>
     <div class="version">BUILD 0.1.0 • ECOSSISTEMA INSTÁVEL</div>
+  </section>
+  <section id="customizeMenu" class="screen hidden">
+    <div class="panel customizePanel"><button class="back" data-back="menu">← VOLTAR</button><h2>PERSONALIZAR PERSONAGEM</h2>
+      <div class="customizePreview"><div id="avatarPreview" class="pixelAvatar"><i class="avatar-hair"></i><i class="avatar-head"></i><i class="avatar-body"></i><i class="avatar-arm"></i><i class="avatar-pants"></i><i class="avatar-boots"></i><i class="avatar-accessory"></i></div><span>PRÉ-VISUALIZAÇÃO</span></div>
+      <div class="customizeGrid">
+        <label>ASPETO <select id="avatarStyle"><option value="explorer">Explorador</option><option value="ranger">Guarda-florestal</option><option value="scientist">Cientista</option></select></label>
+        <label>PELE <select id="skinTone"><option value="#c98a6b">Morena</option><option value="#ecc0a0">Clara</option><option value="#8c5a4a">Escura</option></select></label>
+        <label>ROUPA <select id="shirtColor"><option value="#4f8a4b">Verde floresta</option><option value="#4f74b8">Azul</option><option value="#8f2f3d">Vermelho</option><option value="#d39b3a">Ocre</option></select></label>
+        <label>CALÇAS <select id="pantsColor"><option value="#6b4532">Castanho</option><option value="#443a50">Cinzentas</option><option value="#2f5233">Verde escuro</option></select></label>
+        <label>ACESSÓRIO <select id="accessoryStyle"><option value="cap">Boné</option><option value="goggles">Óculos de proteção</option><option value="scarf">Cachecol</option><option value="backpack">Mochila</option><option value="none">Nenhum</option></select></label>
+        <label>COR DO ACESSÓRIO <select id="accessoryColor"><option value="#d39b3a">Ocre</option><option value="#c4483f">Vermelho</option><option value="#93a0b0">Prateado</option><option value="#2c3e6b">Azul escuro</option></select></label>
+      </div>
+      <button id="saveCustomization" class="primary">GUARDAR PERSONAGEM</button><p id="customizeStatus" class="hint">As tuas escolhas ficam guardadas neste dispositivo.</p>
+    </div>
   </section>
   <section id="playMenu" class="screen hidden">
     <div class="panel"><button class="back" data-back="menu">← VOLTAR</button><h2>ESCOLHE A TUA EXPEDIÇÃO</h2>
