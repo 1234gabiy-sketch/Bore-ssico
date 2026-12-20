@@ -1,4 +1,9 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+let THREE=null;
+try { THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); }
+catch(firstError) {
+  try { THREE=await import("https://unpkg.com/three@0.160.0/build/three.module.js"); }
+  catch(secondError) { console.error("Three.js CDN indisponível",firstError,secondError); }
+}
 
 const $ = id => document.getElementById(id);
 const screens=["menu","playMenu","multiMenu","createMenu","settingsMenu","lobby","game"];
@@ -16,10 +21,10 @@ let scene,camera,renderer,clock,worldBuilt=false,keys={},yaw=0,pitch=0,health=10
 let player={x:0,y:1.7,z:5},remoteMeshes=new Map(),moveStick={x:0,y:0},sprint=false,velocityY=0,onGround=true;
 let myRole="human",elapsed=0,weatherTimer=0,weather="DRY",dayTime=0,damageTimer=0;
 let wildDino,waterPatch, fallbackCtx, fallbackCanvas, lastState=0;
-const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness,flatShading:true});
-const mats={grass:mat(0x536b42),darkGrass:mat(0x354b32),bark:mat(0x59432c),leaf:mat(0x294a32),leaf2:mat(0x49623b),stone:mat(0x73796b),water:new THREE.MeshStandardMaterial({color:0x416b75,roughness:.3,transparent:true,opacity:.8}),dino:mat(0x56624a),dinoDark:mat(0x333e32),feather:mat(0x7d8b63)};
-const voxel=new THREE.BoxGeometry(1,1,1);
-function cube(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(voxel,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
+const mat=(color,roughness=1)=>THREE?new THREE.MeshStandardMaterial({color,roughness,flatShading:true}):null;
+const mats={grass:mat(0x536b42),darkGrass:mat(0x354b32),bark:mat(0x59432c),leaf:mat(0x294a32),leaf2:mat(0x49623b),stone:mat(0x73796b),water:THREE?new THREE.MeshStandardMaterial({color:0x416b75,roughness:.3,transparent:true,opacity:.8}):null,dino:mat(0x56624a),dinoDark:mat(0x333e32),feather:mat(0x7d8b63)};
+const voxel=THREE?new THREE.BoxGeometry(1,1,1):null;
+function cube(parent,x,y,z,sx,sy,sz,material){if(!THREE||!parent||!material)return null;const m=new THREE.Mesh(voxel,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
 function buildTree(x,z,scale=1){cube(scene,x,.8*scale,z,.45*scale,1.7*scale,.45*scale,mats.bark);for(let i=0;i<4;i++)cube(scene,x,(1.4+i*.48)*scale,z,.95*scale,(1.2-i*.12)*scale,.95*scale,i%2?mats.leaf:mats.leaf2);}
 function buildLusovenator(group,material=mats.dino){
  cube(group,0,1.05,0,1.65,.85,.7,material);cube(group,.95,1.38,0,.8,.55,.5,material);
@@ -98,14 +103,14 @@ function animate(){
  survival(dt);updateWeather(dt);
  if(camera){camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;}
  if(wildDino){wildDino.rotation.y=Math.sin(elapsed*.3)*.25;const dx=player.x-wildDino.position.x,dz=player.z-wildDino.position.z;const dist=Math.hypot(dx,dz);if(dist<17&&dist>3){wildDino.position.x+=dx/dist*dt*.8;wildDino.position.z+=dz/dist*dt*.8;wildDino.rotation.y=Math.atan2(dx,dz);}if(dist<2.8&&myRole!=="dinosaur"){health=Math.max(0,health-8*dt);}}
- for(const [id,m] of remoteMeshes){m.userData.target&&(m.position.lerp(m.userData.target,.22));}
+ for(const [id,m] of remoteMeshes){if(m.userData.target)m.position.lerp(m.userData.target,.22);}
  $("stamina").textContent=Math.round(stamina);$("health").textContent=Math.round(health);
  if(!solo&&socket?.connected&&performance.now()-lastState>80){socket.emit("playerState",{...player,yaw,hp:health});lastState=performance.now();}
  if(renderer){try{renderer.render(scene,camera);}catch(err){console.error(err);renderer.dispose();renderer=null;fallbackCtx=fallbackCanvas.getContext("2d");showGraphicsError("Falha ao desenhar o mundo 3D.");}}
  if(!renderer)drawFallback();
 }
 function startGame(isSolo=false){
- solo=isSolo;started=true;myRole=isSolo?"human":(currentRoom?.players?.find(p=>p.id===myId)?.role||"human");
+ solo=isSolo;started=true;myRole=isSolo?"human":(currentRoom?.players?.find(p=>p.id===myId)?.role||"human");player.y=myRole==="dinosaur"?2.45:1.7;
  $("game").classList.remove("hidden");screens.forEach(s=>$(s).classList.add("hidden"));
  $("mobileControls").style.display=matchMedia("(pointer:coarse)").matches?"flex":"none";
  initWorld();$("roleLabel").textContent=myRole==="dinosaur"?"LUSOVENATOR BOREALIS":"SOBREVIVENTE";
@@ -133,7 +138,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 if(socket){
  socket.on("connected",d=>myId=d.id);socket.on("roomUpdate",updateRoom);
  socket.on("gameStarted",({room})=>{currentRoom=room;startGame(false);});
- socket.on("playerMoved",p=>{if(!remoteMeshes.has(p.id))addRemote(p);const m=remoteMeshes.get(p.id);if(m){m.userData.target=new THREE.Vector3(p.x,0,p.z);m.rotation.y=p.yaw;}});
+ socket.on("playerMoved",p=>{if(!remoteMeshes.has(p.id))addRemote(p);const m=remoteMeshes.get(p.id);if(m){m.userData.target=THREE?new THREE.Vector3(p.x,0,p.z):null;m.rotation.y=p.yaw;}});
  socket.on("playerLeft",id=>{const m=remoteMeshes.get(id);if(m){scene?.remove(m);remoteMeshes.delete(id);}});
  socket.on("disconnect",()=>{if(currentRoom&&!solo)toast("Ligação ao servidor perdida.");});
 }
