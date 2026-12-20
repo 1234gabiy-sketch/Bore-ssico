@@ -6,11 +6,31 @@ catch(firstError) {
 }
 
 const $ = id => document.getElementById(id);
-const screens=["menu","playMenu","multiMenu","createMenu","settingsMenu","lobby","game"];
+const screens=["menu","customizeMenu","playMenu","multiMenu","createMenu","settingsMenu","lobby","game"];
 const show=id=>screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));
 $("playBtn").onclick=()=>show("playMenu"); $("settingsBtn").onclick=()=>show("settingsMenu");
 $("soloBtn").onclick=()=>startGame(true); $("multiBtn").onclick=()=>show("multiMenu");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show(b.dataset.back));
+
+const customizationDefaults={avatarStyle:"explorer",skinTone:"#c98a6b",shirtColor:"#4f8a4b",pantsColor:"#6b4532",accessoryStyle:"cap",accessoryColor:"#d39b3a"};
+let customization={...customizationDefaults};
+try{customization={...customizationDefaults,...JSON.parse(localStorage.getItem("boreassico-character")||"{}")};}catch{}
+function renderAvatarPreview(){
+ const el=$("avatarPreview");if(!el)return;
+ for(const key of Object.keys(customization)){const control=$(key);if(control)control.value=customization[key];}
+ el.style.setProperty("--skin",customization.skinTone);el.style.setProperty("--shirt",customization.shirtColor);
+ el.style.setProperty("--pants",customization.pantsColor);el.style.setProperty("--accessory",customization.accessoryColor);
+ el.dataset.style=customization.avatarStyle;el.dataset.accessory=customization.accessoryStyle;
+}
+["avatarStyle","skinTone","shirtColor","pantsColor","accessoryStyle","accessoryColor"].forEach(id=>{
+ $(id).addEventListener("change",()=>{customization[id]=$(id).value;renderAvatarPreview();});
+});
+$("saveCustomization").onclick=()=>{
+ try{localStorage.setItem("boreassico-character",JSON.stringify(customization));$("customizeStatus").textContent="Personagem guardado! As escolhas ficam neste dispositivo.";}
+ catch{$("customizeStatus").textContent="Não foi possível guardar neste navegador.";}
+};
+renderAvatarPreview();
+
 $("createBtn").onclick=()=>show("createMenu");
 
 let socket;
