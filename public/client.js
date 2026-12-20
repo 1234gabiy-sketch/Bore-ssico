@@ -8,7 +8,7 @@ catch(firstError) {
 const $ = id => document.getElementById(id);
 const screens=["menu","customizeMenu","playMenu","multiMenu","createMenu","settingsMenu","lobby","game"];
 const show=id=>screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));
-$("playBtn").onclick=()=>show("playMenu"); $("settingsBtn").onclick=()=>show("settingsMenu");
+$("playBtn").onclick=()=>show("playMenu"); $("settingsBtn").onclick=()=>show("settingsMenu"); $("customizeBtn").onclick=()=>show("customizeMenu");
 $("soloBtn").onclick=()=>startGame(true); $("multiBtn").onclick=()=>show("multiMenu");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show(b.dataset.back));
 
