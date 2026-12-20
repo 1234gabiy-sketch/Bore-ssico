@@ -20,7 +20,7 @@ let myId=null,currentRoom=null,isHost=false,ready=false,solo=false,started=false
 let scene,camera,renderer,clock,worldBuilt=false,keys={},yaw=0,pitch=0,health=100,stamina=100,food=100,water=100;
 let player={x:0,y:1.7,z:5},remoteMeshes=new Map(),moveStick={x:0,y:0},sprint=false,velocityY=0,onGround=true;
 let myRole="human",elapsed=0,weatherTimer=0,weather="DRY",dayTime=0,damageTimer=0;
-let wildDino,waterPatch, fallbackCtx, fallbackCanvas, lastState=0;
+let wildDino,waterPatch, fallbackCtx, fallbackCanvas, lastState=0, fallbackMode=false;
 const mat=(color,roughness=1)=>THREE?new THREE.MeshStandardMaterial({color,roughness,flatShading:true}):null;
 const mats={grass:mat(0x536b42),darkGrass:mat(0x354b32),bark:mat(0x59432c),leaf:mat(0x294a32),leaf2:mat(0x49623b),stone:mat(0x73796b),water:THREE?new THREE.MeshStandardMaterial({color:0x416b75,roughness:.3,transparent:true,opacity:.8}):null,dino:mat(0x56624a),dinoDark:mat(0x333e32),feather:mat(0x7d8b63)};
 const voxel=THREE?new THREE.BoxGeometry(1,1,1):null;
@@ -34,17 +34,24 @@ function buildLusovenator(group,material=mats.dino){
  for(let i=0;i<7;i++)cube(group,-.5+i*.27,1.57+(i%2)*.12,0,.16,.28,.22,mats.feather);
 }
 function showGraphicsError(message){
- $("gameError").textContent="Motor 3D indisponível neste dispositivo. A usar modo gráfico de emergência. "+message;
+ fallbackMode=true;
+ fallbackCanvas=$("worldFallback");
+ if(!fallbackCtx&&fallbackCanvas)fallbackCtx=fallbackCanvas.getContext("2d");
+ if(fallbackCanvas){fallbackCanvas.width=Math.max(1,innerWidth);fallbackCanvas.height=Math.max(1,innerHeight);}
+ $("gameError").textContent="Motor 3D indisponível. Modo gráfico alternativo ativo. "+message;
  $("gameError").classList.remove("hidden");
  $("world").classList.add("hidden"); $("worldFallback").classList.remove("hidden");
 }
 function initWorld(){
  if(worldBuilt)return;worldBuilt=true;
  fallbackCanvas=$("worldFallback");
+ fallbackCtx=fallbackCanvas.getContext("2d");
  try{
+  if(!THREE)throw new Error("Não foi possível carregar Three.js dos servidores CDN.");
   scene=new THREE.Scene();scene.background=new THREE.Color(0x9ba991);scene.fog=new THREE.FogExp2(0x9ba991,.018);
   camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,5);
-  renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:false});
+  renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:false,powerPreference:"default",failIfMajorPerformanceCaveat:false});
+  renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();renderer=null;showGraphicsError("O navegador perdeu o contexto WebGL.");},{once:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.25)*Number($("quality").value||.75));renderer.setSize(innerWidth,innerHeight);
   scene.add(new THREE.HemisphereLight(0xdde8c8,0x354331,2));
   const sun=new THREE.DirectionalLight(0xffe6bd,2);sun.position.set(-20,35,10);scene.add(sun);
@@ -57,7 +64,6 @@ function initWorld(){
   clock=new THREE.Clock();
  }catch(err){
   console.error("WebGL init failed",err);renderer=null;
-  fallbackCtx=fallbackCanvas.getContext("2d");
   showGraphicsError(err?.message||"WebGL não suportado.");
  }
  requestAnimationFrame(animate);
@@ -91,7 +97,7 @@ function survival(dt){
 function animate(){
  requestAnimationFrame(animate);if(!started)return;
  const dt=Math.min(clock?.getDelta?.()||.016,.05);elapsed+=dt;
- let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-moveStick.y;
+ let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+moveStick.y;
  let s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+moveStick.x;
  const len=Math.hypot(f,s)||1;f/=len;s/=len;
  const running=(sprint||keys.ShiftLeft)&&stamina>0;
@@ -106,11 +112,11 @@ function animate(){
  for(const [id,m] of remoteMeshes){if(m.userData.target)m.position.lerp(m.userData.target,.22);}
  $("stamina").textContent=Math.round(stamina);$("health").textContent=Math.round(health);
  if(!solo&&socket?.connected&&performance.now()-lastState>80){socket.emit("playerState",{...player,yaw,hp:health});lastState=performance.now();}
- if(renderer){try{renderer.render(scene,camera);}catch(err){console.error(err);renderer.dispose();renderer=null;fallbackCtx=fallbackCanvas.getContext("2d");showGraphicsError("Falha ao desenhar o mundo 3D.");}}
- if(!renderer)drawFallback();
+ if(renderer&&!fallbackMode){try{renderer.render(scene,camera);}catch(err){console.error("Render 3D falhou",err);try{renderer.dispose();}catch{}renderer=null;showGraphicsError("Falha ao desenhar o mundo 3D.");}}
+ if(!renderer||fallbackMode)drawFallback();
 }
 function startGame(isSolo=false){
- solo=isSolo;started=true;myRole=isSolo?"human":(currentRoom?.players?.find(p=>p.id===myId)?.role||"human");player.y=myRole==="dinosaur"?2.45:1.7;
+ solo=isSolo;started=true;health=100;stamina=100;food=100;water=100;damageTimer=0;velocityY=0;onGround=true;player={x:0,y:1.7,z:5};yaw=0;pitch=0;myRole=isSolo?"human":(currentRoom?.players?.find(p=>p.id===myId)?.role||"human");player.y=myRole==="dinosaur"?2.45:1.7;
  $("game").classList.remove("hidden");screens.forEach(s=>$(s).classList.add("hidden"));
  $("mobileControls").style.display=matchMedia("(pointer:coarse)").matches?"flex":"none";
  initWorld();$("roleLabel").textContent=myRole==="dinosaur"?"LUSOVENATOR BOREALIS":"SOBREVIVENTE";
@@ -159,7 +165,7 @@ $("modsBtn").onclick=()=>$("modsModal").classList.remove("hidden");$("closeMods"
 $("modFiles").onchange=async e=>{let ok=0;for(const file of [...e.target.files]){if(!file.name.endsWith(".js"))continue;try{const url=URL.createObjectURL(new Blob([await file.text()],{type:"text/javascript"}));const mod=await import(url);if(typeof mod.activate==="function")await mod.activate({THREE,scene,camera,toast});ok++;URL.revokeObjectURL(url);}catch(err){console.error(err);toast("Erro ao carregar "+file.name);}}$("modStatus").textContent=ok+" mod(s) carregado(s). Código JS pode executar ações na página: usa apenas mods de confiança.";};
 addEventListener("keydown",e=>{keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();});
 addEventListener("keyup",e=>keys[e.code]=false);
-$("world").addEventListener("click",()=>{if(!matchMedia("(pointer:coarse)").matches)$("world").requestPointerLock?.();});
+$("game").addEventListener("click",e=>{if(!matchMedia("(pointer:coarse)").matches&&!e.target.closest("button"))$("world").requestPointerLock?.();});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===$("world")){yaw-=e.movementX*.002*Number($("sensitivity").value);pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.002*Number($("sensitivity").value)));}});
 let lookTouch=null;
 $("world").addEventListener("touchstart",e=>{const t=[...e.touches].find(t=>t.clientX>innerWidth*.42);if(t)lookTouch={x:t.clientX,y:t.clientY};},{passive:true});
@@ -172,6 +178,8 @@ function resetStick(){moveStick={x:0,y:0};knob.style.transform="translate(0,0)";
 stick.addEventListener("pointerup",resetStick);stick.addEventListener("pointercancel",resetStick);
 $("sprintBtn").onpointerdown=()=>sprint=true;$("sprintBtn").onpointerup=()=>sprint=false;$("sprintBtn").onpointercancel=()=>sprint=false;
 $("jumpBtn").onclick=()=>{if(onGround){velocityY=7;onGround=false;}};
-addEventListener("resize",()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}if(fallbackCanvas&&fallbackCtx){fallbackCanvas.width=innerWidth;fallbackCanvas.height=innerHeight;}});
+function resizeGame(){if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}if(fallbackCanvas&&fallbackCtx){fallbackCanvas.width=Math.max(1,innerWidth);fallbackCanvas.height=Math.max(1,innerHeight);}}
+addEventListener("resize",resizeGame);
+document.addEventListener("fullscreenchange",()=>setTimeout(resizeGame,80));
 $("mobileControls").style.display=matchMedia("(pointer:coarse)").matches?"flex":"none";
 if(matchMedia("(pointer:coarse)").matches)$("lookHint").textContent="ARRASTA PARA OLHAR";
