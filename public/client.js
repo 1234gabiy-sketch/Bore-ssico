@@ -165,12 +165,12 @@ $("modsBtn").onclick=()=>$("modsModal").classList.remove("hidden");$("closeMods"
 $("modFiles").onchange=async e=>{let ok=0;for(const file of [...e.target.files]){if(!file.name.endsWith(".js"))continue;try{const url=URL.createObjectURL(new Blob([await file.text()],{type:"text/javascript"}));const mod=await import(url);if(typeof mod.activate==="function")await mod.activate({THREE,scene,camera,toast});ok++;URL.revokeObjectURL(url);}catch(err){console.error(err);toast("Erro ao carregar "+file.name);}}$("modStatus").textContent=ok+" mod(s) carregado(s). Código JS pode executar ações na página: usa apenas mods de confiança.";};
 addEventListener("keydown",e=>{keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();});
 addEventListener("keyup",e=>keys[e.code]=false);
-$("game").addEventListener("click",e=>{if(!matchMedia("(pointer:coarse)").matches&&!e.target.closest("button"))$("world").requestPointerLock?.();});
-addEventListener("mousemove",e=>{if(document.pointerLockElement===$("world")){yaw-=e.movementX*.002*Number($("sensitivity").value);pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.002*Number($("sensitivity").value)));}});
+$("game").addEventListener("click",e=>{if(!matchMedia("(pointer:coarse)").matches&&!e.target.closest("button"))$("game").requestPointerLock?.();});
+addEventListener("mousemove",e=>{if(document.pointerLockElement===$("game")){yaw-=e.movementX*.002*Number($("sensitivity").value);pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.002*Number($("sensitivity").value)));}});
 let lookTouch=null;
-$("world").addEventListener("touchstart",e=>{const t=[...e.touches].find(t=>t.clientX>innerWidth*.42);if(t)lookTouch={x:t.clientX,y:t.clientY};},{passive:true});
-$("world").addEventListener("touchmove",e=>{if(!lookTouch)return;const t=[...e.touches].find(t=>t.clientX>innerWidth*.42);if(!t)return;yaw-=(t.clientX-lookTouch.x)*.006;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-lookTouch.y)*.006));lookTouch={x:t.clientX,y:t.clientY};},{passive:true});
-$("world").addEventListener("touchend",()=>lookTouch=null);
+$("game").addEventListener("touchstart",e=>{const t=[...e.touches].find(t=>t.clientX>innerWidth*.42);if(t)lookTouch={x:t.clientX,y:t.clientY};},{passive:true});
+$("game").addEventListener("touchmove",e=>{if(!lookTouch)return;const t=[...e.touches].find(t=>t.clientX>innerWidth*.42);if(!t)return;yaw-=(t.clientX-lookTouch.x)*.006;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-lookTouch.y)*.006));lookTouch={x:t.clientX,y:t.clientY};},{passive:true});
+$("game").addEventListener("touchend",()=>lookTouch=null);
 const stick=$("stick"),knob=$("stickKnob");
 stick.addEventListener("pointerdown",e=>stick.setPointerCapture(e.pointerId));
 stick.addEventListener("pointermove",e=>{if(!stick.hasPointerCapture(e.pointerId))return;const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveStick={x:Math.cos(a)*len/34,y:-Math.sin(a)*len/34};knob.style.transform='translate('+Math.cos(a)*len+'px,'+Math.sin(a)*len+'px)';});
