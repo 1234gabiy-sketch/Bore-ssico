@@ -48,11 +48,11 @@
     <p class="hint">A partida só começa quando todos os jogadores reais estiverem prontos. Não existem bots.</p>
   </div></section>
   <section id="game" class="hidden">
-    <canvas id="world"></canvas><div class="vignette"></div>
-    <div class="hud"><div><b id="biome">PLANÍCIES IBÉRICAS</b><span id="weather">MONÇÃO A APROXIMAR</span></div><div class="stats"><span>♥ <b id="health">100</b></span><span>◈ <b id="stamina">100</b></span><span>☀ <b id="temp">21°C</b></span></div></div>
-    <div id="crosshair">+</div><div id="toast"></div>
+    <canvas id="world"></canvas><canvas id="worldFallback" class="hidden"></canvas><div class="vignette"></div>
+    <div class="hud"><div><b id="biome">PLANÍCIES IBÉRICAS</b><span id="weather">MONÇÃO A APROXIMAR</span></div><div class="stats"><span>♥ <b id="health">100</b></span><span>◈ <b id="stamina">100</b></span><span>☀ <b id="temp">21°C</b></span><span>🍖 <b id="food">100</b></span><span>💧 <b id="water">100</b></span></div></div>
+    <div id="crosshair">+</div><div id="toast"></div><div id="gameError" class="gameError hidden"></div>
     <div class="gameBottom"><span id="roleLabel">SOBREVIVENTE</span><button id="modsBtn">MODS</button><button id="exitGame">SAIR</button></div>
-    <div id="mobileControls" class="mobileControls"><div id="stick" class="stick"><div id="stickKnob"></div></div><div class="touchActions"><button id="lookHint">ARRASTA PARA OLHAR</button><button id="jumpBtn">SALTO</button><button id="sprintBtn">CORRER</button></div></div>
+    <div id="mobileControls" class="mobileControls"><div id="stick" class="stick"><div id="stickKnob"></div></div><div class="touchActions"><button id="lookHint">ARRASTA PARA OLHAR</button><button id="jumpBtn">SALTO</button><button id="eatBtn">COMER</button><button id="drinkBtn">BEBER</button><button id="sprintBtn">CORRER</button></div></div>
   </section>
   <section id="modsModal" class="modal hidden"><div class="panel"><button id="closeMods" class="back">← FECHAR</button><h2>MODS DA COMUNIDADE</h2><p>Carrega mods JavaScript (.js). Só instala código de criadores em quem confias.</p><input id="modFiles" type="file" accept=".js,text/javascript" multiple><div id="modStatus" class="hint">Os mods são locais nesta versão inicial.</div></div></section>
 </div>
