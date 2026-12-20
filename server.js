@@ -91,7 +91,10 @@ io.on("connection", socket => {
   socket.on("playerState", state => {
     const r=rooms.get(socket.data.roomCode); if(!r || !r.started) return;
     const p=r.players.get(socket.id); if(!p) return;
-    for(const k of ["x","y","z","yaw","hp"]) if(Number.isFinite(Number(state?.[k]))) p[k]=Number(state[k]);
+    for(const k of ["x","y","z","yaw","hp"]) {
+      const n=Number(state?.[k]);
+      if(Number.isFinite(n)) p[k]=Math.max(k==="hp"?0:-500,Math.min(k==="hp"?500:500,n));
+    }
     socket.to(r.code).emit("playerMoved",{id:socket.id,x:p.x,y:p.y,z:p.z,yaw:p.yaw,hp:p.hp});
   });
   socket.on("leaveRoom",()=>leave(socket));
